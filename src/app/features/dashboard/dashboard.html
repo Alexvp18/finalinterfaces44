@@ -1,0 +1,56 @@
+<div class="row g-0" style="min-height: 100vh;">
+  <!-- Sidebar Izquierdo con Glassmorphism -->
+  <div class="col-auto col-md-3 col-xl-2 sidebar-glass sidebar d-flex flex-column p-3 text-white" style="min-height: 100vh; position: sticky; top: 0; height: 100vh;">
+    <a routerLink="/dashboard" class="d-flex align-items-center mb-3 mb-md-5 me-md-auto text-white text-decoration-none px-2 mt-2">
+      <i class="bi bi-mortarboard-fill me-2 text-olive fs-4"></i>
+      <span class="fs-5 fw-bold">EduPlatform</span>
+    </a>
+    <ul class="nav flex-column mb-auto">
+      <li class="nav-item">
+        <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-link fw-medium" aria-current="page">
+          <i class="bi bi-house-door me-2"></i> Inicio
+        </a>
+      </li>
+      <li>
+        <a routerLink="/dashboard/cursos" routerLinkActive="active" class="nav-link fw-medium">
+          <i class="bi bi-journal-richtext me-2"></i> Cursos
+        </a>
+      </li>
+      <li *ngIf="userRole === 'admin'">
+        <a routerLink="/dashboard/usuarios" routerLinkActive="active" class="nav-link fw-medium">
+          <i class="bi bi-people me-2"></i> Usuarios
+        </a>
+      </li>
+    </ul>
+    <!-- Pie de sidebar -->
+    <hr class="border-beige border-opacity-25 border-2">
+    <div class="px-2 pb-3 d-flex align-items-center gap-3">
+      <div class="rounded-circle bg-olive d-flex align-items-center justify-content-center fw-bold text-darkest" style="width:40px; height:40px; font-size: 1rem;">
+        {{ userName.charAt(0) | uppercase }}
+      </div>
+      <div>
+        <strong class="d-block text-uppercase small" style="font-size: 0.7rem; letter-spacing: 1px; opacity: 0.7;">{{ userRole }}</strong>
+        <small class="text-beige fw-medium">{{ userName }}</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Área de Contenido Central -->
+  <div class="col flex-grow-1 main-content-area p-4 d-flex flex-column">
+    <!-- Topbar con Glassmorphism -->
+    <div class="topbar-glass d-flex justify-content-between align-items-center mb-4 animate-fade-in">
+      <div>
+        <h5 class="text-dark-green fw-bold mb-0">Panel Principal</h5>
+        <small class="text-muted">{{ userName }} &bull; {{ userRole | titlecase }}</small>
+      </div>
+      <button class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-medium shadow-sm" (click)="logout()">
+        <i class="bi bi-box-arrow-right me-1"></i>Cerrar Sesión
+      </button>
+    </div>
+
+    <!-- Contenido Dinámico (Sub-rutas) -->
+    <div class="mt-1 animate-fade-in">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>

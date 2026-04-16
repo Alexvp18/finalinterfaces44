@@ -1,0 +1,156 @@
+<div class="row g-4">
+  <div class="col-12">
+    
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h4 class="text-dark-green fw-bold mb-0">Gestión de Usuarios</h4>
+        <small class="text-muted">Administración de alumnos y selección de múltiples cursos</small>
+      </div>
+      <button class="btn btn-green rounded-pill px-4 fw-medium shadow-sm" (click)="mostrarFormInscripcion = !mostrarFormInscripcion; credencialesGeneradas = null">
+        <i class="bi bi-person-plus-fill me-2"></i>
+        {{ mostrarFormInscripcion ? 'Cancelar' : 'Inscribir Nuevo Alumno' }}
+      </button>
+    </div>
+
+    <!-- PANEL DE CREDENCIALES GENERADAS -->
+    <div class="glass-card p-4 mb-4 border-2 border-olive animate-fade-in" *ngIf="credencialesGeneradas" style="border-left: 5px solid #588157 !important;">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <h5 class="text-dark-green fw-bold mb-3">
+            <i class="bi bi-shield-lock-fill me-2"></i>Credenciales Generadas
+          </h5>
+          <div class="row g-3">
+            <div class="col-auto">
+              <label class="small text-muted fw-medium d-block mb-1">Usuario</label>
+              <div class="glass-card p-3 d-inline-flex align-items-center gap-2">
+                <code class="fw-bold fs-5 text-darkest">{{ credencialesGeneradas.usuario }}</code>
+              </div>
+            </div>
+            <div class="col-auto">
+              <label class="small text-muted fw-medium d-block mb-1">Contraseña</label>
+              <div class="glass-card p-3 d-inline-flex align-items-center gap-2">
+                <code class="fw-bold fs-5 text-darkest">{{ credencialesGeneradas.clave }}</code>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" (click)="credencialesGeneradas = null">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- FORMULARIO DE INSCRIPCIÓN -->
+    <div class="glass-card p-4 mb-4 animate-fade-in" *ngIf="mostrarFormInscripcion">
+      <h5 class="text-dark-green fw-bold mb-3"><i class="bi bi-person-plus me-2"></i>Inscripción con Múltiples Cursos</h5>
+      <form [formGroup]="inscripcionForm" (ngSubmit)="inscribirAlumno()">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small text-darkest">Nombre Completo</label>
+            <input type="text" formControlName="nombre" class="form-control border-olive" placeholder="Ej: Anthony Perry">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small text-darkest">Correo</label>
+            <input type="email" formControlName="correo" class="form-control border-olive" placeholder="correo@mail.com">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label fw-semibold small text-darkest">Ciclo</label>
+            <select formControlName="ciclo" class="form-select border-olive">
+              <option>Primer Ciclo</option>
+              <option>Segundo Ciclo</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small text-darkest">Cursos (Mantén presionado Ctrl para varios)</label>
+            <select formControlName="cursos_ids" class="form-select border-olive" multiple size="3" style="min-height: 80px;">
+              <option *ngFor="let c of cursos" [value]="c.id">{{ c.nombre }}</option>
+            </select>
+          </div>
+          <div class="col-12 text-end mt-2">
+            <button type="submit" class="btn btn-green rounded-pill px-4 fw-bold shadow-sm" [disabled]="inscripcionForm.invalid">
+              Inscribir y Generar Acceso
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- LISTADO SEGMENTADO -->
+    <div class="row g-4">
+      <div class="col-md-7">
+        <div class="glass-card p-4 h-100">
+          <h5 class="text-dark-green fw-bold mb-4"><i class="bi bi-mortarboard me-2"></i>Alumnos Registrados</h5>
+
+          <div class="mb-3 glass-card p-3" *ngFor="let u of getEstudiantes()">
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="d-flex align-items-center flex-grow-1">
+                <div class="bg-olive text-darkest rounded-circle d-flex align-items-center justify-content-center fw-bold me-3"
+                     style="width: 44px; height: 44px; flex-shrink:0">
+                  {{ u.nombre.charAt(0) | uppercase }}
+                </div>
+                <div class="flex-grow-1 overflow-hidden">
+                  <h6 class="mb-0 fw-bold text-darkest text-truncate">{{ u.nombre }}</h6>
+                  
+                  <!-- Cursos actuales -->
+                  <div *ngIf="alumnoEditandoId !== u.id">
+                    <small class="text-olive fw-medium d-block text-truncate">
+                      <i class="bi bi-journal-richtext me-1"></i>
+                      {{ getNombresCursos(u.cursos_ids, $any(u).curso_id) }}
+                    </small>
+                  </div>
+
+                  <!-- Edición de múltiples cursos -->
+                  <div class="mt-2" *ngIf="alumnoEditandoId === u.id" [formGroup]="cursosEditForm">
+                    <select formControlName="cursos_ids" class="form-select form-select-sm border-olive mb-2" multiple size="3">
+                      <option *ngFor="let c of cursos" [value]="c.id">{{ c.nombre }}</option>
+                    </select>
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-sm btn-green rounded-pill px-3" (click)="guardarCursosAlumno()">
+                        <i class="bi bi-check2 me-1"></i>Guardar Cambios
+                      </button>
+                      <button class="btn btn-sm btn-outline-secondary rounded-pill" (click)="alumnoEditandoId = null">
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-end ms-3" style="flex-shrink:0">
+                <span class="badge bg-green rounded-pill px-3 mb-1 d-block">Estudiante</span>
+                <button class="btn btn-sm btn-outline-warning rounded-pill px-2 py-0 mt-1 d-block w-100" 
+                        (click)="iniciarEdicionCurso(u)" *ngIf="alumnoEditandoId !== u.id">
+                  <i class="bi bi-pencil-fill me-1" style="font-size: 0.7rem;"></i>Cursos
+                </button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="text-center py-5 text-muted" *ngIf="getEstudiantes().length === 0">
+            <i class="bi bi-person-x fs-1 opacity-50 d-block mb-3"></i>
+            Sin alumnos en el sistema.
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-5">
+        <div class="glass-card p-4 h-100">
+          <h5 class="text-dark-green fw-bold mb-4"><i class="bi bi-person-video3 me-2"></i>Personal Docente</h5>
+          <div class="mb-3 glass-card p-3 d-flex justify-content-between align-items-center" *ngFor="let u of getProfesores()">
+            <div class="d-flex align-items-center">
+              <div class="bg-dark-green text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3"
+                   style="width: 44px; height: 44px;">
+                {{ u.nombre.charAt(0) | uppercase }}
+              </div>
+              <div>
+                <h6 class="mb-0 fw-bold text-darkest">{{ u.nombre }}</h6>
+                <small class="text-muted">{{ u.correo }}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

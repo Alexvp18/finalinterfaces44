@@ -1,0 +1,73 @@
+<!-- Fondo con gradiente orgánico para que el glass se note -->
+<div class="min-vh-100 d-flex align-items-center justify-content-center" 
+     style="background: radial-gradient(ellipse at 25% 30%, rgba(88,129,87,0.4) 0%, transparent 55%),
+                        radial-gradient(ellipse at 80% 70%, rgba(163,177,138,0.4) 0%, transparent 55%),
+                        #c8d5c0;">
+  <div class="w-100 px-3" style="max-width: 430px;">
+    
+    <!-- Logo / Header -->
+    <div class="text-center mb-4">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 shadow-sm"
+           style="width:64px; height:64px; background: rgba(52,78,65,0.8); backdrop-filter: blur(10px);">
+        <i class="bi bi-mortarboard-fill text-white fs-3"></i>
+      </div>
+      <h3 class="fw-bold text-darkest mb-1">EduPlatform</h3>
+      <p class="text-muted mb-0">Sistema de Gestión Educativa</p>
+    </div>
+
+    <!-- Tarjeta Glass de Login -->
+    <div class="glass-card p-5">
+      <h5 class="fw-bold text-dark-green text-center mb-4">Iniciar Sesión</h5>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        
+        <!-- Error global de credenciales -->
+        <div *ngIf="hasError" class="alert border-0 rounded-3 py-2 mb-3 text-center"
+             style="background: rgba(220,53,69,0.12); color: #842029;">
+          <i class="bi bi-exclamation-triangle me-2"></i>
+          <small class="fw-semibold">Usuario o contraseña incorrectos</small>
+        </div>
+
+        <!-- Código de Usuario -->
+        <div class="mb-3">
+          <label for="codigoUsuario" class="form-label text-darkest fw-semibold small">
+            <i class="bi bi-person me-1 text-olive"></i>Usuario o Código
+          </label>
+          <input type="text" formControlName="codigo" 
+                 class="form-control form-control-lg border-olive" 
+                 id="codigoUsuario" 
+                 placeholder="Ej: admin / mariaG42"
+                 [class.is-invalid]="loginForm.get('codigo')?.invalid && loginForm.get('codigo')?.touched">
+          <div class="invalid-feedback">
+            <small>Este campo es obligatorio.</small>
+          </div>
+        </div>
+
+        <!-- Contraseña -->
+        <div class="mb-4">
+          <label for="password" class="form-label text-darkest fw-semibold small">
+            <i class="bi bi-lock me-1 text-olive"></i>Contraseña
+          </label>
+          <input type="password" formControlName="clave" 
+                 class="form-control form-control-lg border-olive" 
+                 id="password" 
+                 placeholder="••••••••"
+                 [class.is-invalid]="loginForm.get('clave')?.invalid && loginForm.get('clave')?.touched">
+          <div class="invalid-feedback">
+            <small>La contraseña es obligatoria.</small>
+          </div>
+        </div>
+
+        <!-- Botón de Ingreso -->
+        <div class="d-grid">
+          <button type="submit" class="btn btn-green text-white btn-lg fw-semibold shadow-sm rounded-pill"
+                  [disabled]="isLoading">
+            <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status"></span>
+            <i *ngIf="!isLoading" class="bi bi-box-arrow-in-right me-2"></i>
+            {{ isLoading ? 'Verificando...' : 'Iniciar Sesión' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
